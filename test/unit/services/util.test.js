@@ -109,5 +109,117 @@ describe('Util', () => {
       expect(Util.downloadBlob).toHaveBeenCalled()
     })
 
+    it('should decode HTML entities with allowHTML', () => {
+      const result = Util.allowHTML('&lt;p&gt;Hello&lt;/p&gt;')
+      expect(result).toEqual('<p>Hello</p>')
+    })
+
+    it('should return plain text unchanged with allowHTML', () => {
+      const result = Util.allowHTML('plain text')
+      expect(result).toEqual('plain text')
+    })
+
+    it('should handle empty string with allowHTML', () => {
+      const result = Util.allowHTML('')
+      expect(result).toEqual('')
+    })
+
+    it('should return true for non-empty objects with isNotEmptyObject', () => {
+      expect(Util.isNotEmptyObject({ a: 1 })).toBeTruthy()
+    })
+
+    it('should return falsy for empty objects with isNotEmptyObject', () => {
+      expect(Util.isNotEmptyObject({})).toBeFalsy()
+    })
+
+    it('should return falsy for non-objects with isNotEmptyObject', () => {
+      expect(Util.isNotEmptyObject('string')).toBeFalsy()
+      expect(Util.isNotEmptyObject(123)).toBeFalsy()
+      expect(Util.isNotEmptyObject(null)).toBeFalsy()
+    })
+
+    it('should apply a function to all values in a flat object with mapRecursive', () => {
+      const result = Util.mapRecursive({ a: 1, b: 2 }, val => val * 2)
+      expect(result.a).toEqual(2)
+      expect(result.b).toEqual(4)
+    })
+
+    it('should apply a function to nested object values with mapRecursive', () => {
+      const result = Util.mapRecursive({ a: 1, b: { c: 3 } }, val => val * 10)
+      expect(result.a).toEqual(10)
+      expect(result.b.c).toEqual(30)
+    })
+
+    it('should apply a function to array values with mapRecursive', () => {
+      const result = Util.mapRecursive([1, 2, 3], val => val + 1)
+      expect(result).toEqual([2, 3, 4])
+    })
+
+    it('should handle a primitive value with mapRecursive', () => {
+      const result = Util.mapRecursive(5, val => val * 2)
+      expect(result).toEqual(10)
+    })
+
+    it('should handle null input with mapRecursive', () => {
+      const result = Util.mapRecursive(null, val => val)
+      expect(result).toBeNull()
+    })
+
+    it('should not transform function values with mapRecursive', () => {
+      const fn = () => 'hello'
+      const result = Util.mapRecursive(fn, val => val)
+      expect(Util.isFunction(result)).toBeTrue()
+    })
+
+    it('should strip HTML tags with removeHTML', () => {
+      const result = Util.removeHTML('<p>Hello <strong>World</strong></p>')
+      expect(result).toEqual('Hello World')
+    })
+
+    it('should handle double-encoded HTML with removeHTML', () => {
+      const result = Util.removeHTML('&lt;script&gt;alert("xss")&lt;/script&gt;')
+      expect(result).not.toContain('<script>')
+    })
+
+    it('should return plain text unchanged with removeHTML', () => {
+      const result = Util.removeHTML('plain text')
+      expect(result).toEqual('plain text')
+    })
+
+    it('should create a deep copy of an object with safeCopy', () => {
+      const original = { a: 1, b: { c: 2 } }
+      const copy = Util.safeCopy(original)
+      expect(copy).toEqual(original)
+      copy.b.c = 99
+      expect(original.b.c).toEqual(2)
+    })
+
+    it('should create a deep copy of an array with safeCopy', () => {
+      const original = [1, { a: 2 }, [3, 4]]
+      const copy = Util.safeCopy(original)
+      expect(copy).toEqual(original)
+      copy[1].a = 99
+      expect(original[1].a).toEqual(2)
+    })
+
+    it('should return null or undefined as-is with safeCopy', () => {
+      expect(Util.safeCopy(null)).toBeNull()
+      expect(Util.safeCopy(undefined)).toBeUndefined()
+    })
+
+    it('should return a debounced function from debounceAnimation', () => {
+      const fn = jasmine.createSpy('animCallback')
+      const debounced = Util.debounceAnimation(fn)
+      expect(Util.isFunction(debounced)).toBeTrue()
+    })
+
+    it('should return false for isFunction with non-function values', () => {
+      expect(Util.isFunction('string')).toBeFalse()
+      expect(Util.isFunction(123)).toBeFalse()
+      expect(Util.isFunction(null)).toBeFalse()
+      expect(Util.isFunction(undefined)).toBeFalse()
+      expect(Util.isFunction({})).toBeFalse()
+    })
+
   })
 })
