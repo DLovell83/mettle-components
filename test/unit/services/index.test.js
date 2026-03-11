@@ -9,3 +9,4 @@ import './util.test.js'
 import './router.test.js'
 
 import './http-fetch.test.js'
+import './paginate.test.js'
